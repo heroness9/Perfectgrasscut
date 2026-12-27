@@ -474,6 +474,68 @@
   .admin-save-btn:hover { background: var(--green-mid); }
   .admin-saved-msg { font-size: 0.75rem; color: var(--green-light); text-align: center; margin-top: 0.5rem; display: none; }
 
+  /* ── BOOKING MODAL ── */
+  .booking-modal {
+    position: fixed; inset: 0; z-index: 300;
+    display: none; align-items: center; justify-content: center;
+    padding: 1.25rem;
+    background: rgba(10,24,14,0.72);
+    backdrop-filter: blur(8px);
+  }
+  .booking-modal.open { display: flex; }
+  .booking-dialog {
+    width: min(720px, 100%);
+    max-height: calc(100vh - 2.5rem);
+    overflow-y: auto;
+    background: var(--warm-white);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+  }
+  .booking-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .booking-header h3 { font-family: 'DM Serif Display', serif; color: var(--green-deep); font-size: 1.75rem; }
+  .booking-header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem; }
+  .booking-close {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1);
+    background: var(--cream); color: var(--text-dark); cursor: pointer; font-size: 1.1rem;
+  }
+  .booking-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 1.25rem; }
+  .booking-calendar, .booking-times { border: 1px solid rgba(0,0,0,0.08); border-radius: 1rem; padding: 1rem; background: var(--cream); }
+  .booking-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .booking-nav button { border: none; background: transparent; color: var(--green-deep); cursor: pointer; font-size: 1.1rem; width: 32px; height: 32px; }
+  .booking-month { font-weight: 500; color: var(--green-deep); }
+  .booking-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .booking-grid-name { text-align: center; font-size: 0.65rem; color: var(--text-muted); padding: 4px 0; }
+  .booking-day {
+    aspect-ratio: 1; border: 1px solid transparent; border-radius: 8px;
+    background: rgba(74,156,107,0.08); color: var(--green-deep);
+    cursor: pointer; font-size: 0.8rem; transition: 0.15s;
+  }
+  .booking-day:hover:not(:disabled) { border-color: var(--green-bright); transform: translateY(-1px); }
+  .booking-day.selected { background: var(--green-deep); color: white; }
+  .booking-day.booked { background: rgba(231,76,60,0.1); color: #a84a40; text-decoration: line-through; cursor: not-allowed; }
+  .booking-day.empty { background: transparent; cursor: default; }
+  .booking-day.past { background: transparent; color: #bbb; cursor: not-allowed; }
+  .booking-times h4 { color: var(--green-deep); font-size: 0.85rem; margin-bottom: 0.75rem; }
+  .booking-slot {
+    width: 100%; margin-bottom: 8px; padding: 0.65rem 0.75rem;
+    border: 1px solid rgba(74,156,107,0.25); border-radius: 8px;
+    background: white; color: var(--green-deep); cursor: pointer; text-align: left;
+  }
+  .booking-slot:hover:not(:disabled), .booking-slot.selected { background: var(--green-deep); color: white; }
+  .booking-slot:disabled { background: #eee; color: #999; cursor: not-allowed; text-decoration: line-through; }
+  .booking-confirm {
+    width: 100%; margin-top: 1.25rem; padding: 0.85rem;
+    border: none; border-radius: 100px; background: var(--accent); color: var(--green-deep);
+    font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer;
+  }
+  .booking-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
+  .booking-error { color: #b33a30; font-size: 0.78rem; min-height: 1.2rem; margin-top: 0.5rem; }
+  .owner-bookings { margin-top: 1rem; max-height: 220px; overflow-y: auto; }
+  .owner-booking { padding: 0.65rem 0; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.75rem; color: rgba(255,255,255,0.65); }
+  .owner-booking strong { color: var(--cream); }
+  .owner-empty { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
   /* ── EMAIL SIGNUP SECTION ── */
   .signup-section { background: var(--warm-white); padding: 6rem 5rem; }
   .signup-inner { max-width: 560px; margin: 0 auto; text-align: center; }
@@ -602,6 +664,8 @@
     .hero-stats { gap: 1.5rem; }
     .signup-field { flex-direction: column; }
     .signup-submit-btn { width: 100%; height: 44px; }
+    .booking-layout { grid-template-columns: 1fr; }
+    .booking-dialog { padding: 1.25rem; }
   }
 </style>
 </head>
@@ -793,6 +857,7 @@
           <p class="admin-instructions">Click any day on the calendar above to toggle it: unset → available → unavailable. Changes save automatically to your browser.</p>
           <button class="admin-save-btn" onclick="saveAvailability()">Save & publish changes</button>
           <p class="admin-saved-msg" id="adminSavedMsg">✓ Saved! Your calendar is updated.</p>
+          <div class="owner-bookings" id="ownerBookings"></div>
         </div>
       </div>
     </div>
@@ -821,6 +886,8 @@
         <option value="Other" style="color:#333">Other / Not sure yet</option>
       </select>
       <textarea name="message" class="cta-textarea" placeholder="Any extra details? (size of lawn, how often, special requests...)" style="margin-top:10px"></textarea>
+      <input type="hidden" name="preferred_date" id="preferredDate" />
+      <input type="hidden" name="preferred_time" id="preferredTime" />
       <button type="submit" class="btn-accent" style="margin-top:10px">Get my free quote →</button>
     </form>
     <p class="cta-success" id="successMsg">✓ Thanks! I'll give you a call as soon as I can!</p>
@@ -833,21 +900,80 @@
   <div>Local lawn care you can trust</div>
 </footer>
 
+<div class="booking-modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+  <div class="booking-dialog">
+    <div class="booking-header">
+      <div>
+        <h3 id="bookingTitle">Choose a lawn-cutting time</h3>
+        <p>Select one available day and time for your quote request.</p>
+      </div>
+      <button class="booking-close" id="bookingClose" type="button" aria-label="Close booking calendar">×</button>
+    </div>
+    <div class="booking-layout">
+      <div class="booking-calendar">
+        <div class="booking-nav">
+          <button type="button" id="bookingPrev" aria-label="Previous month">←</button>
+          <span class="booking-month" id="bookingMonth"></span>
+          <button type="button" id="bookingNext" aria-label="Next month">→</button>
+        </div>
+        <div class="booking-grid" id="bookingDayNames">
+          <div class="booking-grid-name">Sun</div>
+          <div class="booking-grid-name">Mon</div>
+          <div class="booking-grid-name">Tue</div>
+          <div class="booking-grid-name">Wed</div>
+          <div class="booking-grid-name">Thu</div>
+          <div class="booking-grid-name">Fri</div>
+          <div class="booking-grid-name">Sat</div>
+        </div>
+        <div class="booking-grid" id="bookingGrid"></div>
+      </div>
+      <div class="booking-times">
+        <h4 id="bookingTimeTitle">Choose a time</h4>
+        <div id="bookingSlots"></div>
+      </div>
+    </div>
+    <div class="booking-error" id="bookingError"></div>
+    <button class="booking-confirm" id="bookingConfirm" type="button" disabled>Add date & time to quote</button>
+  </div>
+</div>
+
 <script>
 // ── AVAILABILITY CALENDAR ──
 const ADMIN_PIN = 'Alex200915';
 const STORAGE_KEY = 'pg_availability_v1';
+const BOOKING_KEY = 'pg_bookings_v1';
+const BOOKING_SLOTS = ['8:00 AM','10:00 AM','12:00 PM','2:00 PM','4:00 PM'];
 
 let calYear, calMonth;
 let availability = {};
+let bookings = [];
 let adminUnlocked = false;
 let isEditing = false;
+let bookingYear, bookingMonth;
+let selectedBookingDate = '';
+let selectedBookingTime = '';
+let bookingApproved = false;
 
 function loadAvailability() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) availability = JSON.parse(saved);
+    const savedBookings = localStorage.getItem(BOOKING_KEY);
+    if (savedBookings) bookings = JSON.parse(savedBookings);
   } catch(e) {}
+}
+
+function saveBookings() {
+  try { localStorage.setItem(BOOKING_KEY, JSON.stringify(bookings)); } catch(e) {}
+}
+
+function bookingCount(date) {
+  return bookings.filter(function(booking) { return booking.date === date; }).length;
+}
+
+function isFullyBooked(date) {
+  if (availability[date] === 'unavailable') return true;
+  return bookingCount(date) >= BOOKING_SLOTS.length;
 }
 
 function saveAvailability() {
@@ -857,6 +983,29 @@ function saveAvailability() {
     msg.style.display = 'block';
     setTimeout(() => msg.style.display = 'none', 2500);
   } catch(e) {}
+}
+
+function renderOwnerBookings() {
+  const container = document.getElementById('ownerBookings');
+  if (!container) return;
+  if (!bookings.length) {
+    container.innerHTML = '<p class="owner-empty">No quote appointments have been selected yet.</p>';
+    return;
+  }
+  container.innerHTML = bookings
+    .slice()
+    .sort(function(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); })
+    .map(function(booking) {
+      const name = booking.name ? '<strong>' + escapeHTML(booking.name) + '</strong><br>' : '';
+      return '<div class="owner-booking">' + name + escapeHTML(booking.date) + ' at ' + escapeHTML(booking.time) + '</div>';
+    })
+    .join('');
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function(char) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#039;"}[char];
+  });
 }
 
 function dateKey(y, m, d) {
@@ -885,7 +1034,8 @@ function renderCalendar() {
     const k = dateKey(calYear, calMonth, d);
     const cellDate = new Date(calYear, calMonth, d);
     const isPast = cellDate < new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const s = availability[k] || 'default';
+    let s = availability[k] || 'default';
+    if (!isPast && isFullyBooked(k)) s = 'unavailable';
     const isToday = k === todayKey;
 
     const cell = document.createElement('div');
@@ -965,6 +1115,7 @@ function checkPin() {
     isEditing = true;
     document.getElementById('adminPinSection').style.display = 'none';
     document.getElementById('adminUnlocked').classList.add('visible');
+    renderOwnerBookings();
     renderCalendar();
   } else {
     err.style.display = 'block';
@@ -994,6 +1145,147 @@ document.getElementById('calNext').addEventListener('click', () => {
   renderCalendar();
 })();
 
+function openBookingModal() {
+  const now = new Date();
+  bookingYear = now.getFullYear();
+  bookingMonth = now.getMonth();
+  selectedBookingDate = '';
+  selectedBookingTime = '';
+  document.getElementById('preferredDate').value = '';
+  document.getElementById('preferredTime').value = '';
+  document.getElementById('bookingError').textContent = '';
+  document.getElementById('bookingConfirm').disabled = true;
+  document.getElementById('bookingModal').classList.add('open');
+  renderBookingCalendar();
+  renderBookingSlots();
+}
+
+function closeBookingModal() {
+  document.getElementById('bookingModal').classList.remove('open');
+}
+
+function renderBookingCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('bookingMonth').textContent = months[bookingMonth] + ' ' + bookingYear;
+  const grid = document.getElementById('bookingGrid');
+  grid.innerHTML = '';
+  const firstDay = new Date(bookingYear, bookingMonth, 1).getDay();
+  const daysInMonth = new Date(bookingYear, bookingMonth + 1, 0).getDate();
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'booking-grid-name';
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = dateKey(bookingYear, bookingMonth, day);
+    const date = new Date(bookingYear, bookingMonth, day);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'booking-day';
+    button.textContent = day;
+
+    if (date < today) {
+      button.className += ' past';
+      button.disabled = true;
+    } else if (isFullyBooked(key)) {
+      button.className += ' booked';
+      button.disabled = true;
+    } else {
+      button.addEventListener('click', function() {
+        selectedBookingDate = key;
+        selectedBookingTime = '';
+        document.getElementById('preferredDate').value = key;
+        document.getElementById('preferredTime').value = '';
+        document.getElementById('bookingConfirm').disabled = true;
+        renderBookingCalendar();
+        renderBookingSlots();
+      });
+    }
+    if (key === selectedBookingDate) button.className += ' selected';
+    grid.appendChild(button);
+  }
+}
+
+function renderBookingSlots() {
+  const title = document.getElementById('bookingTimeTitle');
+  const slots = document.getElementById('bookingSlots');
+  slots.innerHTML = '';
+  if (!selectedBookingDate) {
+    title.textContent = 'Choose a time';
+    return;
+  }
+  title.textContent = 'Times for ' + selectedBookingDate;
+  BOOKING_SLOTS.forEach(function(time) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'booking-slot';
+    button.textContent = time;
+    const isTaken = bookings.some(function(booking) {
+      return booking.date === selectedBookingDate && booking.time === time;
+    });
+    if (isTaken) {
+      button.disabled = true;
+      button.textContent = time + ' — booked';
+    } else {
+      button.addEventListener('click', function() {
+        selectedBookingTime = time;
+        document.getElementById('preferredTime').value = time;
+        document.getElementById('bookingConfirm').disabled = false;
+        document.getElementById('bookingError').textContent = '';
+        renderBookingSlots();
+      });
+    }
+    if (time === selectedBookingTime) button.className += ' selected';
+    slots.appendChild(button);
+  });
+}
+
+document.getElementById('bookingClose').addEventListener('click', closeBookingModal);
+document.getElementById('bookingModal').addEventListener('click', function(event) {
+  if (event.target === this) closeBookingModal();
+});
+document.getElementById('bookingPrev').addEventListener('click', function() {
+  bookingMonth--;
+  if (bookingMonth < 0) { bookingMonth = 11; bookingYear--; }
+  renderBookingCalendar();
+});
+document.getElementById('bookingNext').addEventListener('click', function() {
+  bookingMonth++;
+  if (bookingMonth > 11) { bookingMonth = 0; bookingYear++; }
+  renderBookingCalendar();
+});
+document.getElementById('bookingConfirm').addEventListener('click', function() {
+  if (!selectedBookingDate || !selectedBookingTime) {
+    document.getElementById('bookingError').textContent = 'Please select both a day and a time.';
+    return;
+  }
+  const alreadyTaken = bookings.some(function(booking) {
+    return booking.date === selectedBookingDate && booking.time === selectedBookingTime;
+  });
+  if (alreadyTaken) {
+    document.getElementById('bookingError').textContent = 'That time was just booked. Please choose another.';
+    renderBookingSlots();
+    return;
+  }
+  const nameInput = document.querySelector('#contactForm [name="name"]');
+  bookings.push({
+    date: selectedBookingDate,
+    time: selectedBookingTime,
+    name: nameInput ? nameInput.value.trim() : ''
+  });
+  saveBookings();
+  renderCalendar();
+  renderOwnerBookings();
+  bookingApproved = true;
+  closeBookingModal();
+  setTimeout(closeBookingModal, 50);
+  document.getElementById('contactForm').requestSubmit();
+});
+
 // ── GRASS BLADES ──
 const wrap = document.getElementById('grassPattern');
 if (wrap) {
@@ -1020,6 +1312,10 @@ const form = document.getElementById('contactForm');
 if (form) {
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
+    if (!bookingApproved) {
+      openBookingModal();
+      return;
+    }
     const btn = form.querySelector('button[type="submit"]');
     btn.textContent = 'Sending...';
     btn.disabled = true;
@@ -1030,6 +1326,7 @@ if (form) {
         headers: { 'Accept': 'application/json' }
       });
       if (res.ok) {
+        bookingApproved = false;
         form.style.display = 'none';
         document.getElementById('successMsg').style.display = 'block';
       } else {
