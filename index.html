@@ -848,14 +848,14 @@
         <div id="adminPinSection">
           <p class="admin-hint">Enter your PIN to edit the calendar.</p>
           <div class="admin-pin-row">
-            <input type="password" class="admin-pin-input" id="adminPinInput" placeholder="Enter PIN" maxlength="6" />
+            <input type="password" class="admin-pin-input" id="adminPinInput" placeholder="Enter PIN" maxlength="32" autocomplete="current-password" />
             <button class="admin-pin-btn" onclick="checkPin()">Unlock</button>
           </div>
           <p id="pinError" style="font-size:0.7rem; color: #e74c3c; display:none;">Incorrect PIN.</p>
         </div>
         <div class="admin-unlocked" id="adminUnlocked">
-          <p class="admin-instructions">Click any day on the calendar above to toggle it: unset → available → unavailable. Changes save automatically to your browser.</p>
-          <button class="admin-save-btn" onclick="saveAvailability()">Save & publish changes</button>
+          <p class="admin-instructions">Click any day on the calendar above to toggle it: unset → available → unavailable. Changes are saved only in this browser and are not shared with visitors or other devices.</p>
+          <button class="admin-save-btn" onclick="saveAvailability()">Save changes</button>
           <p class="admin-saved-msg" id="adminSavedMsg">✓ Saved! Your calendar is updated.</p>
           <div class="owner-bookings" id="ownerBookings"></div>
         </div>
